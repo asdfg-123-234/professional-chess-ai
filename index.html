@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Chess AI | Grandmaster Training</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Chess.js for move validation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stockfish.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js"></script>
+</head>
+
+<body class="dark-theme">
+    <div id="app" class="mode-play">
+        <aside id="sidebar">
+            <div class="logo">
+                <span class="highlight">CHESS</span>.IO
+            </div>
+            <nav id="sidebar-nav">
+                <button class="nav-item active" data-mode="play">
+                    <span class="icon">♟️</span> Play
+                </button>
+                <button class="nav-item" data-mode="analysis">
+                    <span class="icon">🔬</span> Analysis
+                </button>
+                <button class="nav-item" data-mode="dashboard">
+                    <span class="icon">📊</span> Dashboard
+                </button>
+                <button class="nav-item" data-mode="training">
+                    <span class="icon">🎓</span> Training
+                </button>
+                <button class="nav-item" data-mode="library">
+                    <span class="icon">📚</span> Library
+                </button>
+                <button class="nav-item" data-mode="settings">
+                    <span class="icon">⚙️</span> Settings
+                </button>
+            </nav>
+            <div class="user-brief">
+                <div class="brief-rating">Rating: <span id="sidebar-rating">1200</span></div>
+            </div>
+        </aside>
+
+        <!-- Bottom Navigation for Mobile -->
+        <nav id="bottom-nav" class="hidden">
+            <button class="nav-item active" data-mode="play">♟️</button>
+            <button class="nav-item" data-mode="analysis">🔬</button>
+            <button class="nav-item" data-mode="dashboard">📊</button>
+            <button class="nav-item" data-mode="training">🎓</button>
+            <button class="nav-item" data-mode="settings">⚙️</button>
+        </nav>
+
+        <header>
+            <h1 id="page-title">CHESS <span class="highlight">AI</span></h1>
+            <div id="game-status">White vs. Black</div>
+        </header>
+
+        <main id="main-content">
+            <!-- Play Mode -->
+            <section id="play-section" class="mode-content active">
+                <div id="gesture-preview-container">
+                    <video id="webcam" autoplay playsinline></video>
+                    <canvas id="gesture-canvas"></canvas>
+                    <div id="gesture-status">Initializing Camera...</div>
+                </div>
+
+                <div id="board-container">
+                    <div id="chess-board"></div>
+                    <div id="indicator-overlay"></div>
+                </div>
+
+                <div id="controls-panel">
+                    <div class="stat-card">
+                        <span class="label">Turn:</span>
+                        <span id="current-turn" class="value">White</span>
+                    </div>
+                    <div id="ai-controls" class="hidden">
+                        <label>AI Level:</label>
+                        <select id="ai-level">
+                            <option value="1">Introductory</option>
+                            <option value="5">Intermediate</option>
+                            <option value="10">Grandmaster</option>
+                        </select>
+                    </div>
+                    <button id="reset-btn">New Game</button>
+                    <div id="move-history"></div>
+                </div>
+            </section>
+
+            <!-- Analysis Mode -->
+            <section id="analysis-section" class="mode-content">
+                <div class="analysis-layout">
+                    <div id="analysis-board-container" class="board-small"></div>
+                    <div class="analysis-panel">
+                        <div class="analysis-layer" id="layer-simple">
+                            <h3>Simple Explanation</h3>
+                            <p class="content">Select a move to see explanation.</p>
+                        </div>
+                        <div class="analysis-layer" id="layer-strategic">
+                            <h3>Strategic Context</h3>
+                            <p class="content">Waiting for analysis...</p>
+                        </div>
+                        <div class="analysis-layer" id="layer-engine">
+                            <h3>Engine Lines</h3>
+                            <p class="content">Depth: 18 | Eval: +0.0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Mode -->
+            <section id="dashboard-section" class="mode-content">
+                <div class="dashboard-grid">
+                    <div class="stat-card-wide">
+                        <h3>Overall Progress</h3>
+                        <canvas id="improvement-chart"></canvas>
+                    </div>
+                    <div class="stat-mini-grid">
+                        <div class="mini-card">
+                            <span class="label">Puzzle Rating</span>
+                            <span id="puzzle-rating" class="value">1150</span>
+                        </div>
+                        <div class="mini-card">
+                            <span class="label">Opening Accuracy</span>
+                            <span id="opening-acc" class="value">88%</span>
+                        </div>
+                        <div class="mini-card">
+                            <span class="label">Endgame Skill</span>
+                            <span id="endgame-skill" class="value">Master</span>
+                        </div>
+                    </div>
+                    <div class="heatmap-container">
+                        <h3>Blunder Heatmap</h3>
+                        <div id="heatmap-board"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Training Mode -->
+            <section id="training-section" class="mode-content">
+                <div class="training-hub">
+                    <div class="training-card" data-lab="puzzle">
+                        <h3>Puzzle Arena</h3>
+                        <p>Sharpen your pattern recognition.</p>
+                        <button>Enter</button>
+                    </div>
+                    <div class="training-card" data-lab="opening">
+                        <h3>Opening Lab</h3>
+                        <p>Master professional openings.</p>
+                        <button>Study</button>
+                    </div>
+                    <div class="training-card" data-lab="endgame">
+                        <h3>Endgame Lab</h3>
+                        <p>Finish like a champion.</p>
+                        <button>Practice</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Library Mode -->
+            <section id="library-section" class="mode-content">
+                <div class="library-list" id="game-library">
+                    <!-- Famous games will be injected here -->
+                </div>
+            </section>
+
+            <!-- Settings Mode -->
+            <section id="settings-section" class="mode-content">
+                <div class="settings-container">
+                    <div class="stat-card">
+                        <h3>Device Identity</h3>
+                        <p class="label">Current Device Name:</p>
+                        <input type="text" id="device-name" placeholder="Enter device name (e.g., Gaming PC, iPhone 15)">
+                        
+                        <p class="label">Device Type:</p>
+                        <select id="device-type" class="settings-select">
+                            <option value="pc">PC / Desktop</option>
+                            <option value="laptop">Laptop</option>
+                            <option value="android">Android Phone</option>
+                            <option value="ios">iPhone / iPad</option>
+                        </select>
+
+                        <div class="toggle-container">
+                            <label class="switch">
+                                <input type="checkbox" id="gesture-toggle" checked>
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="label">Enable Hand Gestures</span>
+                        </div>
+
+                        <button id="save-device-btn">Save Identity</button>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Data Management</h3>
+                        <p>All your progress is saved offline on this device.</p>
+                        <div class="data-actions">
+                            <button id="export-data" class="secondary-btn">Export Data (JSON)</button>
+                            <label for="import-data-file" class="secondary-btn">Import Data</label>
+                            <input type="file" id="import-data-file" accept=".json" style="display:none">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="modal-overlay" class="hidden">
+            <div class="modal">
+                <h2 id="modal-title">Game Over</h2>
+                <p id="modal-message"></p>
+                <button onclick="location.reload()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js" type="module"></script>
+    <script src="js/gestures.js" type="module"></script>
+    <script src="js/dashboard.js" type="module"></script>
+    <script src="js/analysis.js" type="module"></script>
+    <script src="js/learning.js" type="module"></script>
+    <script src="js/modes.js" type="module"></script>
+    <script src="js/settings.js" type="module"></script>
+</body>
+
+</html>
